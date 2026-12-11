@@ -137,4 +137,17 @@ event-ticket-booking-system/
 ├── .gitignore
 
 └── README.md
+## My AI Usage
 
+### AI Tool Used
+- ChatGPT (OpenAI)
+
+### How I Used AI
+- Used ChatGPT to understand the assessment requirements and plan the application structure.
+- Took guidance for developing the FastAPI backend and React frontend.
+- Used AI assistance to write initial implementation code and test cases.
+- Used ChatGPT to understand errors, debug issues, and improve the application.
+- Asked for explanations of authentication, database models, event management, ticket booking, and cancellation logic.
+
+### My Reflection
+ChatGPT helped me learn concepts and complete development tasks more efficiently. I followed the implementation steps, ran the application, tested API endpoints, and verified the main booking and cancellation workflows. This experience helped me understand how to use AI responsibly as a development assistant.
