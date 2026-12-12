@@ -122,7 +122,6 @@ npm run dev
 ```
 
 Open the local URL displayed by Vite.
-
 ## Screenshots
 
 ### Events Page
