@@ -50,46 +50,45 @@ A full-stack web application that allows users to discover events, book tickets,
 
 ```text
 event-ticket-booking-system/
-â”œâ”€â”€ backend/
-â”‚   â”œâ”€â”€ app/
-â”‚   â”‚   â”œâ”€â”€ models/
-â”‚   â”‚   â”œâ”€â”€ routes/
-â”‚   â”‚   â”œâ”€â”€ schemas/
-â”‚   â”‚   â”œâ”€â”€ services/
-â”‚   â”‚   â”œâ”€â”€ main.py
-â”‚   â”‚   â””â”€â”€ create_admin.py
-â”‚   â”œâ”€â”€ tests/
-â”‚   â”œâ”€â”€ .env.example
-â”‚   â””â”€â”€ requirements.txt
-â”œâ”€â”€ frontend/
-â”‚   â”œâ”€â”€ src/
-â”‚   â”œâ”€â”€ index.html
-â”‚   â””â”€â”€ package.json
-â”œâ”€â”€ prompts/
-â”œâ”€â”€ screenshots/
-â”œâ”€â”€ .gitignore
-â””â”€â”€ README.md
+|-- backend/
+|   |-- app/
+|   |   |-- models/
+|   |   |-- routes/
+|   |   |-- schemas/
+|   |   |-- services/
+|   |   |-- main.py
+|   |   |-- create_admin.py
+|   |-- tests/
+|   |-- .env.example
+|   |-- requirements.txt
+|-- frontend/
+|   |-- src/
+|   |-- index.html
+|   |-- package.json
+|-- prompts/
+|-- screenshots/
+|-- .gitignore
+|-- README.md
 ```
 
 ## Setup and Installation
 
-### 1. Clone the repository
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/chandukadali30/event-ticket-booking-system.git
 cd event-ticket-booking-system
 ```
 
-### 2. Backend setup
+### 2. Backend Setup
 
 ```bash
 cd backend
 python -m venv venv
 ```
 
-Activate the virtual environment:
+Activate the virtual environment on Windows PowerShell:
 
-Windows PowerShell:
 ```powershell
 .\venv\Scripts\Activate.ps1
 ```
@@ -110,9 +109,9 @@ uvicorn app.main:app --reload
 
 Backend API documentation:
 
-`http://127.0.0.1:8000/docs`
+http://127.0.0.1:8000/docs
 
-### 3. Frontend setup
+### 3. Frontend Setup
 
 Open another terminal:
 
@@ -168,5 +167,3 @@ npm run build
 ### My Reflection
 
 ChatGPT helped me learn concepts and complete development tasks more efficiently. I followed the implementation steps, ran the application, tested API endpoints, and verified the main booking and cancellation workflows. This experience helped me understand how to use AI responsibly as a development assistant.
-
-Complete, unedited AI conversation histories are maintained separately in the `prompts/` directory.
