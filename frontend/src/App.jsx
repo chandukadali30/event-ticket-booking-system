@@ -16,6 +16,7 @@ const emptyEventForm = {
 function toLocalDateTime(value) {
   const date = new Date(value);
   const offset = date.getTimezoneOffset();
+
   return new Date(date.getTime() - offset * 60000)
     .toISOString()
     .slice(0, 16);
@@ -31,15 +32,18 @@ function App() {
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const [ticketCounts, setTicketCounts] = useState({});
+
   const [loginData, setLoginData] = useState({
     email: "",
     password: "",
   });
+
   const [registerData, setRegisterData] = useState({
     name: "",
     email: "",
     password: "",
   });
+
   const [eventForm, setEventForm] = useState(emptyEventForm);
   const [editingEventId, setEditingEventId] = useState(null);
 
@@ -57,6 +61,7 @@ function App() {
       const data = await apiRequest("/bookings/my", {
         headers: { Authorization: `Bearer ${token}` },
       });
+
       setBookings(data);
     } catch (err) {
       setError(err.message);
@@ -70,6 +75,7 @@ function App() {
           Authorization: `Bearer ${accessToken}`,
         },
       });
+
       setIsAdmin(user.is_admin);
     } catch (err) {
       setIsAdmin(false);
@@ -102,7 +108,12 @@ function App() {
       });
 
       setMessage("Registration successful! Please login.");
-      setRegisterData({ name: "", email: "", password: "" });
+      setRegisterData({
+        name: "",
+        email: "",
+        password: "",
+      });
+
       setActiveTab("login");
     } catch (err) {
       setError(err.message);
@@ -122,7 +133,9 @@ function App() {
 
       localStorage.setItem("token", data.access_token);
       setToken(data.access_token);
+
       await loadProfile(data.access_token);
+
       setMessage("Login successful!");
       setActiveTab("events");
     } catch (err) {
@@ -162,6 +175,7 @@ function App() {
       });
 
       setMessage("Tickets booked successfully!");
+
       await loadEvents();
       await loadBookings();
     } catch (err) {
@@ -180,6 +194,7 @@ function App() {
       });
 
       setMessage("Booking cancelled successfully!");
+
       await loadBookings();
       await loadEvents();
     } catch (err) {
@@ -189,6 +204,7 @@ function App() {
 
   function handleEventFormChange(e) {
     const { name, value } = e.target;
+
     setEventForm((previous) => ({
       ...previous,
       [name]: value,
@@ -197,6 +213,7 @@ function App() {
 
   async function handleEventSubmit(e) {
     e.preventDefault();
+
     setError("");
     setMessage("");
 
@@ -222,8 +239,10 @@ function App() {
           ? "Event updated successfully!"
           : "Event created successfully!"
       );
+
       setEventForm(emptyEventForm);
       setEditingEventId(null);
+
       await loadEvents();
     } catch (err) {
       setError(err.message);
@@ -232,6 +251,7 @@ function App() {
 
   function startEditingEvent(event) {
     setEditingEventId(event.id);
+
     setEventForm({
       event_code: event.event_code,
       name: event.name,
@@ -242,41 +262,20 @@ function App() {
       ticket_price: String(event.ticket_price),
       total_seats: String(event.total_seats),
     });
+
     setError("");
     setMessage("");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
   }
 
   async function handleDeleteEvent(eventId) {
     const confirmed = window.confirm(
       "Are you sure you want to delete this event?"
     );
-  async function handleAddSeats(eventId) {
-  const seats = Number(
-    window.prompt("How many additional seats do you want to add?")
-  );
-
-  if (!Number.isInteger(seats) || seats <= 0) {
-    setError("Please enter a valid positive number of seats.");
-    return;
-  }
-
-  setError("");
-  setMessage("");
-
-  try {
-    await apiRequest(`/events/${eventId}/add-seats`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ seats }),
-    });
-
-    setMessage(`${seats} seats added successfully!`);
-    await loadEvents();
-  } catch (err) {
-    setError(err.message);
-  }
-}
 
     if (!confirmed) return;
 
@@ -290,6 +289,39 @@ function App() {
       });
 
       setMessage("Event deleted successfully!");
+
+      await loadEvents();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function handleAddSeats(eventId) {
+    const input = window.prompt(
+      "How many additional seats do you want to add?"
+    );
+
+    if (input === null) return;
+
+    const seats = Number(input);
+
+    if (!Number.isInteger(seats) || seats <= 0) {
+      setError("Please enter a valid positive number of seats.");
+      return;
+    }
+
+    setError("");
+    setMessage("");
+
+    try {
+      await apiRequest(`/events/${eventId}/add-seats`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ seats }),
+      });
+
+      setMessage(`${seats} seats added successfully!`);
+
       await loadEvents();
     } catch (err) {
       setError(err.message);
@@ -350,6 +382,7 @@ function App() {
                 >
                   Login
                 </button>
+
                 <button
                   onClick={() => setActiveTab("register")}
                   className="px-3 py-2 rounded-lg hover:bg-slate-800"
@@ -373,6 +406,7 @@ function App() {
         <h2 className="text-4xl font-bold mb-3">
           Discover Amazing Events
         </h2>
+
         <p className="text-slate-400 mb-8">
           Find events, book tickets, and create unforgettable memories.
         </p>
@@ -454,7 +488,9 @@ function App() {
             </div>
 
             {filteredEvents.length === 0 && (
-              <p className="text-slate-400">No upcoming events found.</p>
+              <p className="text-slate-400">
+                No upcoming events found.
+              </p>
             )}
           </>
         )}
@@ -567,16 +603,20 @@ function App() {
                 >
                   <div>
                     <p className="font-bold">Booking #{booking.id}</p>
+
                     <p className="text-slate-400 text-sm">
                       Event ID: {booking.event_id}
                     </p>
+
                     <p className="text-slate-400 text-sm">
                       Tickets: {booking.tickets}
                     </p>
+
                     <p className="text-slate-400 text-sm">
                       Total: ₹
                       {booking.price_at_booking * booking.tickets}
                     </p>
+
                     <p className="text-sm mt-1">
                       Status: {booking.status}
                     </p>
@@ -604,7 +644,9 @@ function App() {
 
         {activeTab === "admin" && isAdmin && (
           <section>
-            <h3 className="text-2xl font-bold mb-6">Admin Dashboard</h3>
+            <h3 className="text-2xl font-bold mb-6">
+              Admin Dashboard
+            </h3>
 
             <form
               onSubmit={handleEventSubmit}
@@ -713,7 +755,9 @@ function App() {
               </div>
             </form>
 
-            <h4 className="text-xl font-semibold mb-4">Manage Events</h4>
+            <h4 className="text-xl font-semibold mb-4">
+              Manage Events
+            </h4>
 
             <div className="space-y-4">
               {events.map((event) => (
@@ -723,16 +767,19 @@ function App() {
                 >
                   <div>
                     <p className="font-bold">{event.name}</p>
+
                     <p className="text-slate-400 text-sm">
                       {event.event_code} · {event.venue}
                     </p>
+
                     <p className="text-slate-400 text-sm">
                       Available seats: {event.available_seats}
                     </p>
                   </div>
 
-                  <div className="flex gap-3">
+                  <div className="flex flex-wrap gap-3">
                     <button
+                      type="button"
                       onClick={() => startEditingEvent(event)}
                       className="bg-amber-600 hover:bg-amber-500 px-4 py-2 rounded-lg"
                     >
@@ -740,15 +787,18 @@ function App() {
                     </button>
 
                     <button
+                      type="button"
+                      onClick={() => handleAddSeats(event.id)}
+                      className="bg-green-600 hover:bg-green-500 px-4 py-2 rounded-lg"
+                    >
+                      Add Seats
+                    </button>
+
+                    <button
+                      type="button"
                       onClick={() => handleDeleteEvent(event.id)}
                       className="bg-red-600 hover:bg-red-500 px-4 py-2 rounded-lg"
                     >
-                    <button
-                       onClick={() => handleAddSeats(event.id)}
-                       className="bg-green-600 hover:bg-green-500 px-4 py-2 rounded-lg"
->
-                      Add Seats
-                    </button>
                       Delete
                     </button>
                   </div>
@@ -756,7 +806,9 @@ function App() {
               ))}
 
               {events.length === 0 && (
-                <p className="text-slate-400">No events to manage yet.</p>
+                <p className="text-slate-400">
+                  No events to manage yet.
+                </p>
               )}
             </div>
           </section>
