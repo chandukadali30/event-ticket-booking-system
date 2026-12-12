@@ -152,7 +152,7 @@ npm run build
 ```
 
 ## My AI Usage
-
+For detailed AI usage documentation and ChatGPT conversation history, see [AI Usage Documentation](prompts/AI_USAGE.md).
 ### AI Tool Used
 - ChatGPT (OpenAI)
 
