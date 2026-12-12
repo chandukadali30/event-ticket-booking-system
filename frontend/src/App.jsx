@@ -251,6 +251,32 @@ function App() {
     const confirmed = window.confirm(
       "Are you sure you want to delete this event?"
     );
+  async function handleAddSeats(eventId) {
+  const seats = Number(
+    window.prompt("How many additional seats do you want to add?")
+  );
+
+  if (!Number.isInteger(seats) || seats <= 0) {
+    setError("Please enter a valid positive number of seats.");
+    return;
+  }
+
+  setError("");
+  setMessage("");
+
+  try {
+    await apiRequest(`/events/${eventId}/add-seats`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ seats }),
+    });
+
+    setMessage(`${seats} seats added successfully!`);
+    await loadEvents();
+  } catch (err) {
+    setError(err.message);
+  }
+}
 
     if (!confirmed) return;
 
@@ -717,6 +743,12 @@ function App() {
                       onClick={() => handleDeleteEvent(event.id)}
                       className="bg-red-600 hover:bg-red-500 px-4 py-2 rounded-lg"
                     >
+                    <button
+                       onClick={() => handleAddSeats(event.id)}
+                       className="bg-green-600 hover:bg-green-500 px-4 py-2 rounded-lg"
+>
+                      Add Seats
+                    </button>
                       Delete
                     </button>
                   </div>
