@@ -36,3 +36,5 @@ class EventResponse(BaseModel):
     available_seats: int
 
     model_config = ConfigDict(from_attributes=True)
+class AddSeatsRequest(BaseModel):
+    seats: int = Field(ge=1)

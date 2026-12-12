@@ -7,8 +7,35 @@ from app.database import get_db
 from app.models import Booking, Event
 from app.schemas.booking import BookingCreate, BookingResponse
 from app.services.dependencies import get_current_user
+from pydantic import BaseModel, Field
 
 router = APIRouter(prefix="/bookings", tags=["Bookings"])
+assessment_router = APIRouter(tags=["Assessment Bookings"])
+
+
+class EventBookingCreate(BaseModel):
+    tickets: int = Field(ge=1)
+
+
+@assessment_router.post(
+    "/events/{event_id}/book",
+    response_model=BookingResponse,
+    status_code=201,
+)
+def book_event_tickets(
+    event_id: int,
+    booking_data: EventBookingCreate,
+    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user),
+):
+    return book_tickets(
+        BookingCreate(
+            event_id=event_id,
+            tickets=booking_data.tickets,
+        ),
+        db,
+        current_user,
+    )
 
 
 @router.post("/", response_model=BookingResponse, status_code=201)
@@ -49,7 +76,7 @@ def book_tickets(
 
     return booking
 
-
+@assessment_router.get("/bookings/me", response_model=list[BookingResponse])
 @router.get("/my", response_model=list[BookingResponse])
 def my_bookings(
     db: Session = Depends(get_db),
@@ -59,7 +86,7 @@ def my_bookings(
         Booking.user_id == current_user.id
     ).order_by(Booking.booking_time.desc()).all()
 
-
+@assessment_router.post("/bookings/{booking_id}/cancel")
 @router.delete("/{booking_id}")
 def cancel_booking(
     booking_id: int,

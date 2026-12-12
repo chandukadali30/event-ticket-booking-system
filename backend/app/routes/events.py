@@ -5,12 +5,12 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models import Event
-from app.schemas.event import EventCreate, EventUpdate, EventResponse
+from app.schemas.event import EventCreate, EventUpdate, EventResponse, AddSeatsRequest
 from app.services.dependencies import get_current_admin
 
 router = APIRouter(prefix="/events", tags=["Events"])
 
-
+@router.post("", response_model=EventResponse, status_code=201)
 @router.post("/", response_model=EventResponse, status_code=201)
 def create_event(
     event_data: EventCreate,
@@ -38,7 +38,8 @@ def create_event(
 
     return new_event
 
-
+@router.get("/search", response_model=list[EventResponse])
+@router.get("", response_model=list[EventResponse])
 @router.get("/", response_model=list[EventResponse])
 def list_events(
     name: str | None = None,
@@ -119,3 +120,22 @@ def delete_event(
 
     db.delete(event)
     db.commit()
+@router.post("/{event_id}/add-seats", response_model=EventResponse)
+def add_event_seats(
+    event_id: int,
+    seats_data: AddSeatsRequest,
+    db: Session = Depends(get_db),
+    admin=Depends(get_current_admin),
+):
+    event = db.query(Event).filter(Event.id == event_id).first()
+
+    if not event:
+        raise HTTPException(status_code=404, detail="Event not found")
+
+    event.total_seats += seats_data.seats
+    event.available_seats += seats_data.seats
+
+    db.commit()
+    db.refresh(event)
+
+    return event

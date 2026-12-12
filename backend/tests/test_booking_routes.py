@@ -350,3 +350,61 @@ def test_user_cannot_cancel_booking_twice():
     app.dependency_overrides.clear()
     Base.metadata.drop_all(bind=test_engine)
     test_engine.dispose()
+    
+def test_user_can_book_tickets_using_assessment_endpoint():
+    test_engine = create_engine(
+        "sqlite://",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    TestingSessionLocal = sessionmaker(bind=test_engine)
+    Base.metadata.create_all(bind=test_engine)
+
+    def override_get_db():
+        db = TestingSessionLocal()
+        try:
+            yield db
+        finally:
+            db.close()
+
+    app.dependency_overrides[get_db] = override_get_db
+
+    db = TestingSessionLocal()
+    user = User(
+        name="Test User",
+        email="assessment@example.com",
+        hashed_password=hash_password("SecurePass123"),
+    )
+    event = Event(
+        event_code="ASSESS001",
+        name="Assessment Test",
+        venue="Hyderabad",
+        category="Music",
+        event_date=datetime.now(timezone.utc) + timedelta(days=5),
+        ticket_price=500,
+        total_seats=10,
+        available_seats=10,
+    )
+
+    db.add_all([user, event])
+    db.commit()
+    db.refresh(user)
+    db.refresh(event)
+
+    token = create_access_token({"sub": str(user.id)})
+    event_id = event.id
+    db.close()
+
+    client = TestClient(app)
+    response = client.post(
+        f"/api/events/{event_id}/book",
+        headers={"Authorization": f"Bearer {token}"},
+        json={"tickets": 2},
+    )
+
+    assert response.status_code == 201
+    assert response.json()["tickets"] == 2
+
+    app.dependency_overrides.clear()
+    Base.metadata.drop_all(bind=test_engine)
+    test_engine.dispose()
